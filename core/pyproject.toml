@@ -1,0 +1,17 @@
+[project]
+name = "core"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "bharathbabu", email = "bharath.r.babu@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10.0"]
+build-backend = "uv_build"
