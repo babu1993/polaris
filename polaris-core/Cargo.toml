@@ -1,0 +1,18 @@
+[package]
+name = "polaris-core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "polaris_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+polars = { version = "0.45", default-features = false }
+polars-core = { version = "0.45", default-features = false }
+polars-plan = { version = "0.45", default-features = false }
+pyo3 = { version = "0.22", features = ["extension-module", "abi3-py310"] }
+pyo3-polars = { version = "0.19", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+
+

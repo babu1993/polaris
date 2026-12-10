@@ -1,0 +1,24 @@
+[project]
+name = "polaris"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "bharathbabu", email = "bharath.r.babu@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "polars>=2.2.0",
+]
+
+[build-system]
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
+
+
+[tool.maturin]
+manifest-path = "polaris-core/Cargo.toml"
+module-name = "polaris.polaris_core"
+python-source = "src"
