@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class FileType(Enum):
+class FileType(StrEnum):
     CSV = "csv"
     JSON = "json"
     NDJSON = "ndjson"

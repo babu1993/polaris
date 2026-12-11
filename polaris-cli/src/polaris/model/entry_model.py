@@ -2,8 +2,8 @@ from dataclasses import dataclass
 from typing import List
 
 from pydantic import Field
-from core.model import NonEmptyString
-from core.io.type import FileType
+from polaris.model import NonEmptyString
+from polaris_core.io.type import FileType
 
 @dataclass(frozen=True)
 class PolarisEntryFunctionArg:
@@ -13,4 +13,4 @@ class PolarisEntryFunctionArg:
 
 @dataclass(frozen=True)
 class PolarisEntryFunctionArgs:
-    args: List[PolarisEntryFunctionArg] = Field(min_length=1)
+    input_args: List[PolarisEntryFunctionArg] = Field(min_length=1)
