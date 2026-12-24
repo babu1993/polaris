@@ -20,10 +20,6 @@ class PolarisDataframeExtension:
     def __init__(self, expr: pl.Expr):
         self.expr = expr
 
-    # def mean(self) -> pl.Expr:
-    #     print("Reached Modified mean.....")
-    #     return self.expr.mean()
-
     def __getattr__(self, item):
         print(f"Reached Modified {item}.....")
         func = partial(EXTENSION_REGISTRY[item], expr=self.expr)

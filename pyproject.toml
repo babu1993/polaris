@@ -11,6 +11,7 @@ dependencies = [
     "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
     "polars>=2.2.0",
+    "postcard>=0.3.2",
 ]
 
 [build-system]

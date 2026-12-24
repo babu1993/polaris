@@ -17,6 +17,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "polars" },
+    { name = "postcard" },
     { name = "pyarrow" },
     { name = "pydantic" },
 ]
@@ -24,6 +25,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "polars", specifier = ">=2.2.0" },
+    { name = "postcard", specifier = ">=0.3.2" },
     { name = "pyarrow", specifier = ">=26.0.1" },
     { name = "pydantic", specifier = ">=2.14.4" },
 ]
@@ -54,6 +56,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/45/1e/6f8d85c61a7e98b12a595107acbd61a24d9ad743d9d0aab28ef55bb0c06a/polars_runtime_32-2.2.0-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:42252974155821799b161cb9e5166f1764375343cff3d5fbe2212643d0debb8a", size = 52216657, upload-time = "2026-11-24T18:16:15.039Z" },
     { url = "https://files.pythonhosted.org/packages/98/b0/46ba9b0a91334c88d4e5d5108daccaeda1e77726ca11f31357191d7aae69/polars_runtime_32-2.2.0-cp311-abi3-win_amd64.whl", hash = "sha256:3f2d5e0a7d9e03aef11d382b36dc94246ab481b183ec3607a5d92c587f58dacf", size = 51306423, upload-time = "2026-11-24T18:16:18.099Z" },
     { url = "https://files.pythonhosted.org/packages/87/41/67a04da817ce2cfe3cda95c7c3b8b654f01e80bb345905238bff85a6bce9/polars_runtime_32-2.2.0-cp311-abi3-win_arm64.whl", hash = "sha256:4f8ec9b7d419ffbba06226aa127444a8a2e9c9c9aeb6a5fb6d1a00c4f19744fe", size = 45845426, upload-time = "2026-11-24T18:16:57.896Z" },
+]
+
+[[package]]
+name = "postcard"
+version = "0.3.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/6b/eb/635d7e1fd8046c356dd31c5bd5320eb59029fd8d3c59b0fbc9d90e4c838e/postcard-0.3.2.tar.gz", hash = "sha256:17309158bf54345a2ac2b9beb6bc7212d2060127d00801906ccb9ee9476c4244", size = 6829, upload-time = "2021-05-06T04:11:18.586Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9e/d2/7a5f31e53e96ef01bb9adce1c0d088aeff9e783e2155997cc5110036cfc9/postcard-0.3.2-py3-none-any.whl", hash = "sha256:037d339f5b7cd461a9abf11dd566c5a28d14b5de18d69d5e80b5180f01545edc", size = 8516, upload-time = "2021-05-06T04:11:16.392Z" },
 ]
 
 [[package]]
