@@ -38,19 +38,14 @@ pub fn handle_stream(mut stream: TcpStream) {
         if let Ok(payload) = result_payload {
             let mut job = JOB.get().unwrap().write().unwrap();
             job.handle_payload(payload)
-        }
-        else if let Err(e) = result_payload {
+        } else if let Err(e) = result_payload {
             break;
         }
     }
-
 }
-pub fn serve(is_master_node: bool, master_port: u16) {
-    let mut port: u16 = 0;
-    if is_master_node {
-        port = master_port;
-    }
+pub fn serve(port: u16) -> u16 {
     let listener = TcpListener::bind(format!("127.0.0.1:{}", port)).unwrap();
+    let listening_port = listener.local_addr().unwrap().port();
     println!("Listening on {}", listener.local_addr().unwrap());
     let handle = thread::spawn(move || {
         for stream in listener.incoming() {
@@ -62,4 +57,5 @@ pub fn serve(is_master_node: bool, master_port: u16) {
             }
         }
     });
+    listening_port
 }

@@ -35,8 +35,12 @@ class PolarisExecutor:
         except ValidationError as err:
             LOGGER.error(f"Argument must match schema: {ARGS_SCHEMA}")
             raise err
-        is_master = getenv("IS_POLARIS_MASTER")
-        initialize_polaris("test", 1007, 4, is_master is not None)
+        is_master = getenv("IS_POLARIS_MASTER") == "true"
+        job_name = getenv("POLARIS_JOB_NAME")
+        job_id = int(getenv("POLARIS_JOB_ID", "0"))
+        number_of_nodes = int(getenv("POLARIS_NUM_NODES", "0"))
+        master_endpoint = getenv("POLARIS_MASTER_ENDPOINT", "")
+        initialize_polaris(job_name, job_id, number_of_nodes, is_master, master_endpoint)
     def __call__(self, func):
         if not (isfunction(func) or ismethod(func)):
             raise PolarisEntryFunctionTypeError(func)
