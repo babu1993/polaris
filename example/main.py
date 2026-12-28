@@ -13,12 +13,12 @@ logging.basicConfig(
 @PolarisExecutor({"input_args":[
     {
         "name": "student",
-        "path": "/school_snowflake_300mb/dim_student.csv",
+        "path": "~/school_snowflake_300mb/dim_student.csv",
         "type": FileType.CSV.value
     },
     {
         "name": "dept",
-        "path": "/school_snowflake_300mb/dim_department.csv",
+        "path": "~/school_snowflake_300mb/dim_department.csv",
         "type": FileType.CSV.value
     }
 ]})

@@ -40,6 +40,7 @@ class PolarisExecutor:
         job_id = int(getenv("POLARIS_JOB_ID", "0"))
         number_of_nodes = int(getenv("POLARIS_NUM_NODES", "0"))
         master_endpoint = getenv("POLARIS_MASTER_ENDPOINT", "")
+        LOGGER.info(f"Config:\nIS_POLARIS_MASTER:{is_master}\nPOLARIS_JOB_ID:{job_id}\nPOLARIS_NUM_NODES:{number_of_nodes}\nPOLARIS_MASTER_ENDPOINT:{master_endpoint}")
         initialize_polaris(job_name, job_id, number_of_nodes, is_master, master_endpoint)
     def __call__(self, func):
         if not (isfunction(func) or ismethod(func)):

@@ -18,9 +18,9 @@ use std::sync::RwLock;
 #[global_allocator]
 static ALLOC: PolarsAllocator = PolarsAllocator::new();
 
-fn wait_for_nodes(number_of_workers: usize) -> PyResult<()> {
+fn wait_for_nodes(number_of_workers: usize, wait_sec: u64) -> PyResult<()> {
     let max_attempts = 5;
-    let mut wait_secs = 1u64;
+    let mut wait_secs = wait_sec;
     let mut connected = false;
 
     for attempt in 1..=max_attempts {
@@ -35,7 +35,7 @@ fn wait_for_nodes(number_of_workers: usize) -> PyResult<()> {
             job_state.get_node_count()
         };
 
-        if node_count == number_of_workers {
+        if node_count == number_of_workers + 1 {
             connected = true;
             break;
         }
@@ -79,7 +79,7 @@ pub fn initialize_polaris(
         JobState
             .set(RwLock::new(job))
             .map_err(|_| PyRuntimeError::new_err("Polaris is already initialized"))?;
-        wait_for_nodes(number_of_workers)?;
+        wait_for_nodes(number_of_workers, 5)?;
         let job_state = JobState.get().ok_or_else(|| PyRuntimeError::new_err("Polaris is not initialized"))?
             .read().map_err(|_| PyRuntimeError::new_err("Failed to acquire read lock on JobState"))?;
         let job_state_payload = job_state.make_payload();
@@ -103,7 +103,7 @@ pub fn initialize_polaris(
 
         send_payload(&worker_node.make_payload(), master_node)?;
         println!("Getting state from master node");
-        wait_for_nodes(number_of_workers)?;
+        wait_for_nodes(number_of_workers, 5)?;
     }
     Ok(())
 }

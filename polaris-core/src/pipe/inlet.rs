@@ -44,7 +44,7 @@ pub fn handle_stream(mut stream: TcpStream) {
     }
 }
 pub fn serve(port: u16) -> u16 {
-    let listener = TcpListener::bind(format!("127.0.0.1:{}", port)).unwrap();
+    let listener = TcpListener::bind(format!("0.0.0.0:{}", port)).unwrap();
     let listening_port = listener.local_addr().unwrap().port();
     println!("Listening on {}", listener.local_addr().unwrap());
     let handle = thread::spawn(move || {

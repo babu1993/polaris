@@ -13,6 +13,7 @@ POLARIS_JOB_NAME=""
 POLARIS_JOB_ID=""
 POLARIS_NUM_NODES="${POLARIS_NUM_NODES:-}"
 TASKS_PER_NODE="${TASKS_PER_NODE:-}"
+POLARIS_NODE_ID="${SLURM_NODEID:-0}"
 EXTRA_ARGS=()
 
 # Parse arguments, keeping any remaining args for Python
@@ -59,19 +60,28 @@ fi
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 MASTER_LOG="server_master_${POLARIS_JOB_NAME}_${POLARIS_JOB_ID}_${TIMESTAMP}.log"
 
-export POLARIS_MASTER_IP
-export IS_POLARIS_MASTER
-export POLARIS_HOST_IP
+export POLARIS_MASTER_IP=$(hostname -I | awk '{print $1}')
+export POLARIS_HOST_IP="$POLARIS_MASTER_IP"
 export POLARIS_JOB_NAME
 export POLARIS_JOB_ID
 export POLARIS_NUM_NODES
+export POLARIS_NODE_ID
 
-POLARIS_MASTER_IP=$(hostname -I | awk '{print $1}')
-POLARIS_HOST_IP=$POLARIS_MASTER_IP
-IS_POLARIS_MASTER="true"
+SERVER_PID=""
+WORKER_PID=""
 
-# Start master in background
-python3.13 -u "$SCRIPT" "${EXTRA_ARGS[@]}" > "$MASTER_LOG" 2>&1 &
+cleanup() {
+  if [[ -n "$WORKER_PID" ]] && kill -0 "$WORKER_PID" 2>/dev/null; then
+    kill "$WORKER_PID" 2>/dev/null || true
+  fi
+  if [[ -n "$SERVER_PID" ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
+    kill "$SERVER_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT INT TERM
+
+# Start master in background with IS_POLARIS_MASTER set inline only for this process
+IS_POLARIS_MASTER="true" python3.13 -u "$SCRIPT" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} > "$MASTER_LOG" 2>&1 &
 SERVER_PID=$!
 echo "Master started in background with PID: $SERVER_PID (logging to $MASTER_LOG)"
 
@@ -81,7 +91,7 @@ for i in {1..30}; do
     echo "Error: Master process $SERVER_PID exited unexpectedly. Check $MASTER_LOG" >&2
     exit 1
   fi
-  MASTER_PORT=$(ss -ltnp | awk -v pid="pid=$SERVER_PID," '$0 ~ pid {print $4}' | awk -F: '{print $NF}' | head -n1 || true)
+  MASTER_PORT=$(ss -ltnp 2>/dev/null | awk -v pat="pid=${SERVER_PID}[,)]" '$0 ~ pat {print $4}' | awk -F: '{print $NF}' | head -n1 || true)
   if [[ -n "$MASTER_PORT" ]]; then
     break
   fi
@@ -94,22 +104,25 @@ if [[ -z "$MASTER_PORT" ]]; then
 fi
 
 export POLARIS_MASTER_PORT="$MASTER_PORT"
-echo "Detected master port: $POLARIS_MASTER_PORT"
 export POLARIS_MASTER_ENDPOINT="${POLARIS_MASTER_IP}:${POLARIS_MASTER_PORT}"
+echo "Detected master port: $POLARIS_MASTER_PORT"
 echo "Detected master endpoint: $POLARIS_MASTER_ENDPOINT"
 
 # Start worker(s) via srun inside bash
 WORKER_LOG="server_worker_${POLARIS_JOB_NAME}_${POLARIS_JOB_ID}_${TIMESTAMP}_%t.log"
 srun --nodes="$POLARIS_NUM_NODES" --ntasks-per-node="$TASKS_PER_NODE" \
-     --export=ALL,IS_POLARIS_MASTER=false \
+     --export=ALL \
      --output="$WORKER_LOG" --error="$WORKER_LOG" \
      bash -c '
-       export POLARIS_HOST_IP=$(hostname -I | awk "{print \$1}")
+       read -r POLARIS_HOST_IP _ <<< "$(hostname -I)"
+       export POLARIS_HOST_IP
        export POLARIS_NODE_ID="${SLURM_NODEID:-0}"
+       export IS_POLARIS_MASTER="false"
        python3.13 -u "$1" "${@:2}"
-     ' _ "$SCRIPT" "${EXTRA_ARGS[@]}" &
+     ' _ "$SCRIPT" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} &
 WORKER_PID=$!
 echo "Worker(s) launched via srun with PID: $WORKER_PID"
 
-# Wait for master to finish before exiting
+wait "$WORKER_PID"
+# Wait for master to finish, then clean up workers
 wait "$SERVER_PID"
